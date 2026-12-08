@@ -63,3 +63,11 @@
 /methodology/   /methodology  301
 /corrections/   /corrections  301
 /legal/         /legal        301
+
+# Spanish lives at ?lang=es, never under /es/ (a path segment would move the
+# document base and break the relative font and tracker paths, see above).
+# Google kept crawling /es/ and logging a 404 (Search Console, first seen
+# 2026-10-05), so send it, and the slashless form, to the Spanish homepage.
+
+/es/            /?lang=es     301
+/es             /?lang=es     301
