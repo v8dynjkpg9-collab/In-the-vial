@@ -1,0 +1,2 @@
+RCSB PDB entries 7KI0, 8YW3, 8YW4, 8YW5 trimmed to chains R (receptor) and P (peptide), waters removed (biotite, in Blender 5.3 Python).
+epitalon.sdf / nad.sdf: PubChem 3D conformers used by the Blender renders.

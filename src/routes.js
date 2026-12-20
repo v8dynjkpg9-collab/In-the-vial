@@ -210,5 +210,53 @@ export const ROUTES = [
       "title": "Aviso legal, privacidad y términos · In The Vial",
       "desc": "Aviso legal y política de privacidad en lenguaje claro. Solo educación y reducción de daños — no es asesoramiento médico, legal ni de dosificación."
     }
+  },
+  {
+    "slug": "/timeline",
+    "view": "timeline",
+    "en": {
+      "title": "Research timeline — selected studies by year · In The Vial",
+      "desc": "Follow publications across all nine compounds from early lab work to human trials, filtered by study type and linked directly to PubMed and ClinicalTrials.gov."
+    },
+    "es": {
+      "title": "Cronología de estudios — publicaciones seleccionadas por año · In The Vial",
+      "desc": "Sigue publicaciones de los nueve compuestos desde el laboratorio hasta ensayos humanos, filtradas por tipo de estudio y enlazadas a PubMed y ClinicalTrials.gov."
+    }
+  },
+  {
+    "slug": "/compare",
+    "view": "compare",
+    "en": {
+      "title": "Semaglutide vs retatrutide — side-by-side comparison · In The Vial",
+      "desc": "Two cryo-EM views side by side: compare GLP-1 vs triple-receptor targeting, PDB structure sources, approval status, and evidence grades."
+    },
+    "es": {
+      "title": "Semaglutida frente a retatrutida — comparación lado a lado · In The Vial",
+      "desc": "Dos vistas de crio-ME lado a lado: compara receptores GLP-1 frente a triple agonismo, fuentes estructurales PDB, estado de aprobación y niveles de evidencia."
+    }
+  },
+  {
+    "slug": "/grades",
+    "view": "grades",
+    "en": {
+      "title": "How to read an evidence grade (A–D) · In The Vial",
+      "desc": "What Tier A through Tier D mean for human evidence, why grades apply to specific claims and routes, and how the library calibrates its scale."
+    },
+    "es": {
+      "title": "Cómo leer un nivel de evidencia (A–D) · In The Vial",
+      "desc": "Qué significan los niveles A a D para la evidencia en humanos, por qué se aplican a afirmaciones y vías concretas y cómo se calibra la escala."
+    }
+  },
+  {
+    "slug": "/calculator",
+    "view": "calculator",
+    "en": {
+      "title": "Dose calculator — U-100 volume unit conversion · In The Vial",
+      "desc": "Check reconstitution arithmetic from labelled mass, final volume, and target amount, with a live U-100 scale and an over-capacity warning above 100 units."
+    },
+    "es": {
+      "title": "Calculadora de dosis — conversión de unidades U-100 · In The Vial",
+      "desc": "Comprueba el cálculo de reconstitución a partir de masa indicada, volumen final y cantidad, con escala U-100 y advertencia sobre 100 unidades."
+    }
   }
 ];

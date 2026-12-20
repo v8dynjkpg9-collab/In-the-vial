@@ -1,0 +1,1 @@
+{"scene": "epi", "width": 600, "height": 375, "frames": 48, "mode": "spin", "ids": ["", "r1", "r2", "r3", "r4"], "groups": {"r1": [1], "r2": [2], "r3": [3], "r4": [4]}, "note": "8-bit PNG per frame, R channel = index into ids (0 = none). groups: label id -> mask indices."}

@@ -37,11 +37,6 @@ ENDOTOXIN
 SPECIMEN
 HPLC · UV 214nm
 
-# --- Three-letter amino-acid codes -----------------------------------------
-# International nomenclature; a Spanish-language paper writes Ala-Glu-Asp-Gly
-# the same way.
-Ala-Glu-Asp-Gly
-
 # --- Analytical methods and pharmacopoeia ----------------------------------
 # Assay names are international; a Spanish lab report says HPLC and ICP-MS too.
 # Translating them would make the test guide harder to use, not easier.

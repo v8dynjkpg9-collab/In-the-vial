@@ -83,7 +83,7 @@ fi
 # which pinned the number at 29 forever. Those now live in
 # intentionally-english.txt with their reasons, and the count means something.
 section "Translation coverage"
-if out=$(python3 .claude/skills/i18n-check/check_i18n.py index.html 2>&1); then
+if out=$(python3 .claude/skills/i18n-check/check_i18n.py index.html --es assets/es.json 2>&1); then
   ok "$(printf '%s' "$out" | grep -E 'intentionally English|untranslated' | tr '\n' ' ' | tr -s ' ')"
 else
   printf '%s\n' "$out" | sed -n '/^These\|^  •\|^  x/p' | head -20 | sed 's/^/        /'
@@ -98,6 +98,17 @@ if out=$(python3 .claude/skills/verify/check_secrets.py 2>&1); then
 else
   printf '%s\n' "$out" | sed 's/^/        /'
   bad "something credential-shaped is tracked in a PUBLIC repo"
+fi
+
+# ---------------------------------------------------------------- site tests --
+section "Site integration tests"
+if command -v node >/dev/null 2>&1 && [ -f scripts/test-site.cjs ]; then
+  if out=$(node scripts/test-site.cjs 2>&1); then
+    ok "$(printf '%s' "$out" | tail -1)"
+  else
+    printf '%s\n' "$out" | sed 's/^/        /'
+    bad "scripts/test-site.cjs failed"
+  fi
 fi
 
 # ---------------------------------------------------------- headers / CSP --

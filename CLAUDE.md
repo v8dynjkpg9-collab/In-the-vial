@@ -7,27 +7,32 @@ Independent, evidence-graded, non-commercial: **nothing is sold, no vendor is li
 
 | File | What it is |
 |---|---|
-| `index.html` | The entire site — markup, CSS, and JS inline. ~210 KB. |
-| `tracker.json` | Regulatory tracker content (5 lanes / 9 entries), bilingual `en`/`es` per field. |
+| `index.html` | **Generated** site shell — markup, CSS, JS, inline `tracker-data`, and compound `DB` metadata. Built by `scripts/build-site.py`. |
+| `assets/` | **Generated** served static assets: hero WebP, brand SVGs, `es.json` (lazy Spanish dictionary), `live3d.js/css`, `vendor/molstar/` (Mol* 5.14.0, MIT), `structures/` (trimmed `.cif`/`.sdf`), and 9 compound folders (`000..047.webp`, `labels.json`, `masks.json`, `masks.png`). |
+| `src/site/` | Source templates/CSS/JS/ES dictionary compiled into `index.html` and `assets/` by `scripts/build-site.py`. Ignored from static hosting via `.assetsignore`. |
+| `redesign/` | Source inputs for renders, masks, Mol*, structures, `milestones.tsv`, `math.js`, `sport.js`, `residue.js`, `brand/`. Ignored from static hosting via `.assetsignore`. |
+| `scripts/build-site.py` | Builds `index.html` and `assets/` (`--verify` validates every WebP, mask atlas, structure hash, and budget; `--html-only` fast-rebuilds HTML + `assets/es.json` + `assets/live3d.js`). |
+| `scripts/test-site.cjs` | Offline Node integration tests for the merged root `index.html` + `assets/` (21 routes, legacy hashes, `replaceState`, accuracy fixes, calculator warning, newsletter forms, stubbed Mol*). |
+| `tracker.json` | Regulatory tracker content (5 lanes / 12 entries), bilingual `en`/`es` per field. |
 | `fonts/` | Self-hosted woff2 (Instrument Serif, IBM Plex Sans/Mono), Latin + Latin-Ext. |
-| `_redirects` | Asset-layer route table — one line per page route. |
+| `_redirects` | Asset-layer route table — one line per page route plus 301 aliases (`/es`, `/compare/semaglutide-retatrutide`). |
 | `sitemap.xml` | Every route in both languages, with hreflang alternates. |
 | `wrangler.jsonc` | The **site** Worker's config. `worker/wrangler.toml` is the subscribe Worker — different deployment. |
 | `src/index.js` | Site Worker: rewrites `<head>` per route so link previews are right. |
 | `src/routes.js` | **Generated** from `ROUTES` in `index.html`. Never hand-edit. |
 | `scripts/build-routes.py` | The generator for the above. |
-| `.assetsignore` | Keeps non-site files out of the published assets. |
+| `.assetsignore` | Keeps non-site files (`src/`, `redesign/`, `worker/`, `newsletter/`, `.claude/`, notes) out of the published assets. |
 | `HANDOFF.md` | Current project state for a reviewer with no context. **Rewrite it when behaviour changes.** |
 
-Single-page app: each section is a `.view` div toggled by JS. No build step, no dependencies, no backend.
+Single-page app: each section is a `.view` div toggled by JS, built from `src/site/` + `redesign/` by `python3 scripts/build-site.py`. No backend (aside from the separate subscribe Worker at `/api/*`).
 
 ## Hard rules
 
 **1. Every English string needs a Spanish counterpart.**
-Translations live in the `ES` map inside `<script>`, keyed to the *exact* English text. Editing an English string silently orphans its Spanish entry and that snippet falls back to English. When you change user-visible English, update its `ES` key in the same task. Dynamic strings live in `DYN`, not `ES`.
+Static HTML prose is translated by the `ES` dictionary in `src/site/es-dict.js`, compiled to `assets/es.json` (lazy-loaded on `?lang=es` or language toggle, keyed to the *exact* English text). Dynamically rendered viewer/home/timeline/compare/grades/calculator views live inside `.app-mount` / `.viewer-mount` (in `SKIP`) and translate directly via inline `t(en, es)`. Dynamic toolkit/tracker strings live in `DYN` and `tracker.json`. When you change user-visible English, update its `src/site/es-dict.js` entry (and rebuild) in the same task.
 
-Coverage is currently **complete** — `check_i18n.py` reports 0 untranslated and gates on that,
-so any new orphan fails the build rather than joining a backlog. A string that should *stay*
+Coverage is currently **complete** — `check_i18n.py index.html --es assets/es.json` reports 0 untranslated and gates on that,
+so any new orphan fails the build rather than joining a backlog. `scripts/build-site.py` also fails on duplicate keys inside `src/site/es-dict.js`. A string that should *stay*
 English (brand, SI units, assay names like `HPLC` or `USP <71>`) goes in
 `.claude/skills/i18n-check/intentionally-english.txt` **with its reason**, not into `ES`. The
 checker also fails on a stale allowlist entry, so that file cannot quietly start excusing text
@@ -35,12 +40,7 @@ it was never meant to cover.
 
 **2. Do not reintroduce third-party requests — now enforced, not just promised.**
 `_headers` ships a CSP with `default-src 'self'`, so a font CDN, a remote script or an
-off-site `fetch` is **blocked by the browser** and fails loudly in the console. Verified by
-probing: an external fetch and a Google Fonts stylesheet are both refused, while
-`fetch('tracker.json')` still returns 200. `script-src` keeps `'unsafe-inline'` because the
-site is one inline script and a stale SHA-256 hash would kill all JS rather than degrade it —
-this CSP is a privacy control, not an XSS defence. Revisit that line the day the site accepts
-user content.
+off-site `fetch` is **blocked by the browser** and fails loudly in the console. `script-src` keeps `'unsafe-inline'` (inline app script) and `'unsafe-eval'` (so lazy-loaded Mol* 5.14.0 can run `new Function`), and `connect-src` allows `'self' data:` (so Mol* can fetch its own inline base64 WebAssembly module bundled inside `molstar.js`). No external hosts or `blob:` URLs are allowed. Revisit both tokens if the site ever accepts user content.
 
 Fonts are self-hosted deliberately. The privacy policy now promises *"Loading a page does not cause your browser to contact any outside company."* Adding a Google Fonts link, a CDN script, or an analytics tag makes that statement false. If analytics is ever added, the privacy section must be updated first.
 
@@ -74,20 +74,20 @@ Check `document.documentElement.scrollWidth` vs `clientWidth` — they must matc
   homepage. The client pass exists because in-app navigation never hits the server. They read
   the same table, which is why `routes.js` is generated rather than written.
 
-- **Legacy `#view` hashes still resolve** and are upgraded to the real path on load. Newsletter issue 001 shipped `/#tracker` and `/#method` links; they must keep working for as long as that email exists.
-
-- **`_redirects` lists routes explicitly rather than `/* /index.html 200`.** A catch-all risks shadowing `tracker.json`, the fonts, `robots.txt` and `sitemap.xml`, and turns every dead link into a soft-200 homepage instead of an honest 404. Don't add a rule for `/api/*` — that's the Worker's, and its route runs ahead of Pages.
-
-- **Declare functions with unique names inside the main IIFE.** The whole script is one function scope, so two `function render(){}` declarations silently collapse into whichever is declared last — the router's `render` was eaten by the residue-chain renderer's, and the only symptom was the home view showing at every URL. It is the `.tc` collision again, in JavaScript. The router's is now `renderRoute`.
+- **Legacy `#view` hashes and redesign hashes still resolve** and are upgraded to real flat paths with `history.replaceState` on load. Newsletter issue 001 shipped `/#tracker` and `/#method` links; `#view/<k>/<label>`, `#timeline/<k>/<i>`, `#research/<cat>`, `#compare/sema-reta`, `#grades`, `#calculator`, and `#library` also resolve.
+- **Selecting a part on a compound page updates `?part=<label>` via `history.replaceState`**, never adding history entries.
+- **`_redirects` lists routes explicitly rather than `/* /index.html 200`.** A catch-all risks shadowing `tracker.json`, `assets/`, the fonts, `robots.txt` and `sitemap.xml`, and turns every dead link into a soft-200 homepage instead of an honest 404. Don't add a rule for `/api/*` — that's the Worker's, and its route runs ahead of static assets.
+- **Viewer/redesign JS and site-shell JS run in separate IIFEs** (`window.ITVApp` vs the router/i18n/toolkit shell) so function names cannot collide across them.
 - **Nav collapses to a hamburger below 760px**; the menu closes on navigation, outside tap, Escape, and viewport resize.
-- **`renderTracker()` uses `innerHTML`** because tracker entries contain intentional `<strong>` tags. Only ever put first-party content in `tracker.json`. *(An older review note claiming the site has no `innerHTML` predates this and is no longer accurate.)*
-- **`#tracker-lanes` is in the i18n `SKIP` list** — the render owns its own language, driven by `refreshDynamic()` on toggle.
-- **Dose calculator** must keep the amber over-capacity warning when `units > 100`; a dose that can't physically be drawn in one pull must never render as if normal. This is a safety behavior, not a nicety.
-- Illustrations are **inline SVG** — no requests, no 404s, sharp at any size.
+- **`renderTracker()` uses `innerHTML`** because tracker entries contain intentional `<strong>` tags. Only ever put first-party content in `tracker.json`.
+- **`.app-mount`, `.viewer-mount`, `#tracker-lanes`, and `.sub-msg` are in the i18n `SKIP` list** — those regions manage their own EN/ES rendering.
+- **Dose calculator** must keep the amber over-capacity warning when `units > 100` on **both** `/toolkit` and `/calculator` (capped amber U-100 SVG syringe scale); a dose that can't physically be drawn in one pull must never render as if normal.
+- **Images:** AI-generated imagery remains **banned**. **Raster renders are now allowed** (approved Dec 2026) when they are Blender renders of measured or computed structures, cite their primary source (CCDC, PDB, PubChem), and are not AI-generated. Diagrams such as Plate II remain inline SVG.
+- **Live 3D (Mol* 5.14.0, MIT)** is lazy-loaded only on click for semaglutide, retatrutide, epitalon, and NAD+, serving trimmed `.cif`/`.sdf` structures from `assets/structures/` under their real extensions.
 
 ## Design identity
 
-Paper-and-ink investigative *case file*. Neutral ink, single muted rust accent reserved for the actual finding. Signature object: the **CASE FILE №ITV-001** dossier with rotated **UNVERIFIED** stamp. Serif display type, mono for labels/metadata. Don't add decorative color — the restraint is the point.
+Paper-and-ink teal-and-copper research library (`--paper:#f6f6f2`, `--ink:#132e2d`, `--teal:#075e62`, `--copper:#a04d28`). Display serif (`Instrument Serif`), body sans (`IBM Plex Sans`), mono metadata (`IBM Plex Mono`) — all self-hosted in `fonts/`. Blender-rendered molecular turntables with hover-to-glow masks, guided tours, and live Mol* 3D on supported complexes. Keep restraint and clarity; no decorative color.
 
 ## Editorial stance
 
@@ -108,27 +108,26 @@ Delegate *judgement*, and apply the results yourself.
 **Checks are scripts, not agents.** Anything deterministic is a script, because a script's output
 can be audited and an agent reporting "I ran the check" cannot be told apart from one that didn't.
 
-**One command runs all of them.** Use this before any deploy:
+**Build and verify commands.** Edit source files under `src/site/` (never edit generated `index.html`, `src/routes.js`, or `assets/` directly):
 
 ```bash
-bash .claude/verify.sh
+python3 scripts/build-site.py --verify   # full rebuild of index.html + assets/ + asset validation
+python3 scripts/build-site.py --html-only # fast rebuild of index.html + assets/es.json + assets/live3d.js
+python3 scripts/build-routes.py          # regenerate src/routes.js after editing ROUTES
+bash .claude/verify.sh                   # all deterministic gates
 ```
 
-It gates on: JS syntax · route registration (`ROUTES` / `_redirects` / `sitemap.xml`) ·
-tracker schema · inline-tracker drift · newsletter freshness · i18n **delta**. Design-scale
-is advisory and never fails the run. Exits non-zero if anything is genuinely broken.
-
-i18n is gated on delta, not absolute count — there is a known backlog of short technical
-strings. The baseline lives in `.claude/i18n-baseline.txt`; when you translate some, lower it.
+`verify.sh` gates on: JS syntax · route registration (`ROUTES` / `_redirects` / `wrangler.jsonc` / `sitemap.xml` / `src/routes.js`) · tracker schema · inline-tracker drift · newsletter freshness · translation coverage (`check_i18n.py index.html --es assets/es.json`, 0 untranslated) · secrets scan · site integration tests (`node scripts/test-site.cjs`) · security headers/CSP. Design-scale is advisory and never fails the run. Exits non-zero if anything is genuinely broken.
 
 The individual checks still run standalone when you want one in isolation:
 
 ```bash
-python3 .claude/skills/verify/check_routes.py                   # routes in all three files
-python3 .claude/skills/i18n-check/check_i18n.py index.html      # untranslated strings
-python3 .claude/skills/tracker/validate_tracker.py tracker.json # tracker schema
-python3 .claude/skills/design-scale/audit_scale.py index.html   # design-system sprawl
-bash .claude/hooks/js-syntax-check.sh index.html                # JS syntax (also a PostToolUse hook)
+python3 .claude/skills/verify/check_routes.py                        # routes in all files
+python3 .claude/skills/i18n-check/check_i18n.py index.html --es assets/es.json
+python3 .claude/skills/tracker/validate_tracker.py tracker.json      # tracker schema
+python3 .claude/skills/design-scale/audit_scale.py index.html        # design-system sprawl
+node scripts/test-site.cjs                                           # site integration tests
+bash .claude/hooks/js-syntax-check.sh index.html                     # JS syntax
 ```
 
 `verify.sh` does not check how anything *looks*. Still check 390 / 768 / 1280px yourself.
@@ -252,10 +251,7 @@ succeeds, the secret lands on a Worker that never reads it, and the endpoint kee
 `--name` skips config resolution altogether and is the only form that cannot be
 misdirected. Use it for every `secret` subcommand.
 
-The assets directory is the repo root with nothing excluded, so every tracked file is public:
-`CLAUDE.md`, `worker/subscribe.js`, `newsletter/*.md` drafts, `.claude/`. The repo is public so
-nothing secret leaks, but unsent drafts are readable and crawlable. An `.assetsignore` would
-fix it. Gitignored `*.backup-*` files are **not** served — deployed content is git contents.
+The assets directory is the repo root, and `.assetsignore` excludes `src/`, `redesign/`, `scripts/`, `worker/`, `newsletter/`, `.claude/`, `CLAUDE.md`, `HANDOFF.md`, `BRIEF-*.md`, `RESULT-*.md`, `wrangler.jsonc`, `.gitignore`, and `.assetsignore`. Only the built site (`index.html`, `assets/`, `fonts/`, `tracker.json`, `og-image.png`, `robots.txt`, `sitemap.xml`, `71a90b9ae4786f1ecf95e3a4ba1a62e3.txt`) is published.
 
 Local preview (needed so `fetch('tracker.json')` works):
 ```bash

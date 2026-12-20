@@ -1,0 +1,1 @@
+{"scene": "ipa", "width": 600, "height": 375, "frames": 48, "mode": "sweep", "ids": ["", "k1", "k2", "k3", "k4", "k5"], "groups": {"k1": [1], "k2": [2], "k3": [3], "k4": [4], "k5": [5]}, "note": "8-bit PNG per frame, R channel = index into ids (0 = none). groups: label id -> mask indices."}

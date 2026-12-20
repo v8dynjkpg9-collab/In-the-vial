@@ -326,4 +326,80 @@
     <priority>0.4</priority>
   </url>
 
+  <url>
+    <loc>https://in-the-vial.com/timeline</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/timeline"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/timeline?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/timeline"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://in-the-vial.com/timeline?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/timeline"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/timeline?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/timeline"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <url>
+    <loc>https://in-the-vial.com/compare</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/compare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/compare?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/compare"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://in-the-vial.com/compare?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/compare"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/compare?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/compare"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://in-the-vial.com/grades</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/grades"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/grades?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/grades"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://in-the-vial.com/grades?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/grades"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/grades?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/grades"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
+  <url>
+    <loc>https://in-the-vial.com/calculator</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/calculator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/calculator?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/calculator"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://in-the-vial.com/calculator?lang=es</loc>
+    <xhtml:link rel="alternate" hreflang="en" href="https://in-the-vial.com/calculator"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://in-the-vial.com/calculator?lang=es"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://in-the-vial.com/calculator"/>
+    <lastmod>2026-12-19</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+
 </urlset>

@@ -24,6 +24,10 @@ newsletter/
 # Project tooling and working notes
 .claude/
 .wrangler/
+redesign/
+BRIEF-full-merge.md
+BRIEF-home-restore.md
+RESULT-full-merge.md
 CLAUDE.md
 HANDOFF.md
 .gitignore

@@ -1,0 +1,1 @@
+{"scene": "nad", "width": 600, "height": 375, "frames": 48, "mode": "spin", "ids": ["", "ade", "nic", "pp", "riba", "ribn"], "groups": {"ade": [1], "riba": [4], "pp": [3], "ribn": [5], "nic": [2]}, "note": "8-bit PNG per frame, R channel = index into ids (0 = none). groups: label id -> mask indices."}

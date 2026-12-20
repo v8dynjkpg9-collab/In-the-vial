@@ -41,6 +41,10 @@
 /methodology    /             200
 /corrections    /             200
 /legal          /             200
+/timeline       /             200
+/compare        /             200
+/grades         /             200
+/calculator     /             200
 
 # Trailing slashes are redirected, never rewritten. Serving index.html at
 # "/toolkit/" would move the document base to /toolkit/, and the relative
@@ -63,6 +67,14 @@
 /methodology/   /methodology  301
 /corrections/   /corrections  301
 /legal/         /legal        301
+/timeline/      /timeline     301
+/compare/       /compare      301
+/grades/        /grades       301
+/calculator/    /calculator   301
+
+# Nested compare URL alias redirects to the flat /compare route.
+/compare/semaglutide-retatrutide   /compare  301
+/compare/semaglutide-retatrutide/  /compare  301
 
 # Spanish lives at ?lang=es, never under /es/ (a path segment would move the
 # document base and break the relative font and tracker paths, see above).

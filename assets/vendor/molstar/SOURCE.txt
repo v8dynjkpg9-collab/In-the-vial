@@ -1,0 +1,3 @@
+Mol* 5.14.0 prebuilt viewer (build/viewer) from npm package molstar@5.14.0.
+Tarball sha1 cc3d046cb8f0753b58e80121ce3f7aa6e3d89f78 matches the npm registry dist.shasum.
+MIT licence. Do not modify.

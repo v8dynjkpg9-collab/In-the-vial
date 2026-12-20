@@ -32,13 +32,13 @@ reasons behind them.
 
 | Piece | Reality |
 |---|---|
-| Site | **One** `index.html` (~300 KB, markup + CSS + JS inline). No build step, no dependencies. |
+| Site | **Generated** `index.html` (~374 KB raw, shell + CSS + JS + inline `tracker-data` + compound metadata) + **`assets/`** (476 files: hero WebP, brand SVGs, lazy `assets/es.json`, lazy `live3d.js/css`, Mol* 5.14.0, `.cif`/`.sdf` structures, 9×48 WebP turntables + `labels.json` + `masks.json` + `masks.png`). Built from `src/site/` + `redesign/` via `python3 scripts/build-site.py --verify`. |
 | Hosting | Cloudflare **Worker** `in-the-vial`, static assets + Git integration. **Not Pages** — `wrangler pages project list` is empty. |
 | Deploy | Push to `main` → auto-publishes in **~40 s**. No branch preview URLs exist. |
-| Routing | 17 real page routes via `_redirects`; `src/index.js` rewrites `<head>` per route. |
+| Routing | **21 flat page routes** via `_redirects` (+ 301s for `/es`, `/compare/semaglutide-retatrutide`); `src/index.js` rewrites `<head>` per route. |
 | API | Separate Worker `in-the-vial-subscribe` on `in-the-vial.com/api/*`. **Deploys manually only.** |
 | Storage | KV namespace `SUBS`. No D1, no R2. |
-| Checks | `bash .claude/verify.sh` — **9 gates**, exits non-zero. Includes secret scanning and CSP. |
+| Checks | `bash .claude/verify.sh` — **10 gates**, exits non-zero. Includes `test-site.cjs`, secret scanning, i18n, routes, and CSP. |
 
 ## Current state
 
@@ -68,10 +68,7 @@ reasons behind them.
   starting 2026-09-25 (not backfilled further; see Decisions). It currently lists the two
   tracker errors below. Keep entries newest-first and always state how long the error was live
   — that number is the part no vendor site would publish, and it's what gives the page weight.
-- **Spanish coverage is complete** — `check_i18n.py` reports 885 ES keys, 0 untranslated,
-  0 duplicate keys. 27 strings are deliberately English (brand, SI units, assay names,
-  three-letter amino-acid codes, trial-registry IDs) and listed with reasons in
-  `.claude/skills/i18n-check/intentionally-english.txt`.
+- **Spanish coverage is complete** — `check_i18n.py index.html --es assets/es.json` reports 831 ES keys (lazy-loaded on `?lang=es` or toggle), 0 untranslated, 0 duplicate keys. 26 strings are deliberately English in `.claude/skills/i18n-check/intentionally-english.txt`. Dynamic redesign views inside `.app-mount` / `.viewer-mount` carry inline `t(en, es)` copy.
 - **Newsletter issue 001's real-world deliverability has now been checked, not just flagged
   as unverified.** The actual subscriber it was sent to (a Yahoo address, found via
   `wrangler kv key list` — the Gmail account used for internal testing only ever received the
@@ -226,18 +223,12 @@ against primary sources directly rather than relying on retrieving the full text
 
 ## Decisions taken, so they are not re-proposed
 
-- **No AI-generated imagery.** On a site arguing that everything is a claim until an
-  instrument says otherwise, a synthetic photo of a lab that does not exist is the wrong kind
-  of picture. Charts, timelines and evidence matrices must be built from real data as inline
-  SVG — generated ones invent values. The site has **zero raster images** except the
-  link-preview card, which is authored from its own design tokens.
+- **No AI-generated imagery; Blender structure renders allowed (Dec 2026).** AI-generated imagery stays banned. Raster renders are allowed if they are Blender renders of measured or computed structures, cite their source (CCDC, PDB, PubChem), and are not AI-generated. Diagrams such as Plate II remain inline SVG.
 - **No D1 / R2 / AI Gateway / MCP platform.** Proposed three times, declined each time: it
   assumed a `package.json`, a build step and a staging pipeline this repo does not have, and
   would have added account-level Cloudflare OAuth as an HTTP-reachable target. The
   coordination problem it solves does not exist for a solo project with a public repo.
-- **`script-src` keeps `'unsafe-inline'`.** The site is one inline script; a stale SHA-256
-  hash would kill all JavaScript rather than degrade the page. The CSP here is a privacy
-  control, not an XSS defence. Revisit if the site ever accepts user input.
+- **`script-src` keeps `'unsafe-inline'` and `'unsafe-eval'`; `connect-src` allows `'self' data:`.** The site keeps its inline app script, and Mol* 5.14.0 (lazy-loaded live 3D viewer) calls `new Function` (requiring `'unsafe-eval'`, approved Dec 2026) and fetches its own inline base64 WASM module via `data:application/octet-stream;base64,…` (observed under `wrangler dev`, requiring `data:` in `connect-src` — no external hosts or `blob:` URLs are permitted). Revisit if the site ever accepts user input.
 - **Checks are scripts, never agents.** A script's output can be audited; an agent reporting
   "I ran the check" cannot be told apart from one that did not.
 - **The `/corrections` log starts 2026-09-25, not backfilled to the project's beginning.**

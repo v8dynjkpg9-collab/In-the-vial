@@ -8,16 +8,16 @@
 # false. On a site about the difference between a claim and proof, that gap was
 # the wrong one to leave open.
 #
-# Honest limitation: script-src keeps 'unsafe-inline'. The whole site is one
-# inline <script>, so the alternative is a SHA-256 hash regenerated on every
-# edit to index.html — and a stale hash does not degrade the page, it kills all
-# JavaScript on it. That is a bad trade for a single-author site with no
-# user-generated content, no third-party scripts, and only first-party data
-# reaching innerHTML. This CSP is a privacy control, not an XSS defence. If the
-# site ever accepts user content, revisit that line first.
+# Honest limitation: script-src keeps 'unsafe-inline' and 'unsafe-eval', and
+# connect-src allows data:. The site keeps its inline app script, and Mol*
+# (lazy-loaded 3D viewer on semaglutide, retatrutide, epitalon and NAD+) calls
+# `new Function` (requiring 'unsafe-eval') and fetches its own inline base64
+# WebAssembly module via `fetch('data:application/octet-stream;base64,…')`
+# (requiring `data:` in connect-src). No external hosts, blob: URLs, or
+# third-party scripts are permitted. Revisit if the site ever accepts user content.
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' data:; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: accelerometer=(), autoplay=(), camera=(), display-capture=(), encrypted-media=(), fullscreen=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), midi=(), payment=(), usb=(), xr-spatial-tracking=()

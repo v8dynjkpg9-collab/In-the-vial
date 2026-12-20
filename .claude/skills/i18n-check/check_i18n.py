@@ -172,10 +172,28 @@ class Walker(HTMLParser):
         self.strings.append(data.strip())
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else DEFAULT
+    args = sys.argv[1:]
+    es_path = None
+    if "--es" in args:
+        i = args.index("--es")
+        if i + 1 >= len(args):
+            print("error: --es requires a path", file=sys.stderr)
+            return 2
+        es_path = args[i + 1]
+        del args[i : i + 2]
+    path = args[0] if args else DEFAULT
     try:
         src = load(path)
-        key_list = extract_es_keys(src)
+        if es_path:
+            import json
+            es_src = load(es_path)
+            if es_path.endswith(".json"):
+                data = json.loads(es_src)
+                key_list = list(data.keys())
+            else:
+                key_list = extract_es_keys(es_src)
+        else:
+            key_list = extract_es_keys(src)
         keys = set(key_list)
         skip_ids, skip_classes = extract_skip(src)
     except Exception as e:

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 48" color="#132e2d" role="img" aria-labelledby="title"><title id="title">In The Vial</title>
+<path d="M15 5h14M17 10v5l-7 7v15q0 6 6 6h12q6 0 6-6V22l-7-7v-5" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M11 31C15 26 18 25 22 28S29 31 33 26" fill="none" stroke="#0a626a" stroke-width="3" stroke-linecap="round"/>
+<circle cx="22" cy="28" r="5.3" fill="#b45d30" stroke="#f6f6f2" stroke-width="2"/>
+</svg>

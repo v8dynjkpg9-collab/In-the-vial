@@ -1,0 +1,47 @@
+/* Lazy-loaded styles for Stage 3 optional Mol* live 3D viewer. */
+.live3dPanel{margin:0;border:1px solid var(--line);border-radius:16px;background:var(--paper);overflow:hidden;box-shadow:0 10px 24px -18px rgba(19,46,45,.28)}
+.live3dPanel[hidden]{display:none}
+.live3dBar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border-bottom:1px solid var(--line);background:#eef2ef}
+.live3dActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.live3dBar button{font:500 13px/1.3 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;padding:7px 14px;border-radius:999px;border:1px solid #9bb0a7;background:var(--paper);color:var(--ink);min-height:36px}
+.live3dBar button:hover:not(:disabled){border-color:var(--copper);color:var(--copper)}
+.live3dBar button[aria-pressed=true]{background:var(--teal);color:#fff;border-color:var(--teal)}
+.live3dBar .live3dClose{margin-left:auto;border-color:#7f968f;color:var(--teal);font-weight:600}
+.live3dViewport{position:relative;aspect-ratio:8/5;width:100%;min-height:280px;background:var(--paper);touch-action:none;overscroll-behavior:contain;user-select:none;-webkit-user-select:none}
+.live3dHost{position:absolute;inset:0;touch-action:none;overscroll-behavior:contain}
+.live3dHost canvas{display:block;width:100%!important;height:100%!important;touch-action:none!important;overscroll-behavior:contain!important;outline:none}
+.live3dHost canvas:focus-visible{outline:3px solid #bc5624;outline-offset:-3px}
+/* Belt-and-suspenders suppression of Mol* chrome and English technical hover labels. */
+.live3dHost .msp-highlight-info,
+.live3dHost .msp-layout-controls,
+.live3dHost .msp-viewport-controls,
+.live3dHost .msp-layout-left,
+.live3dHost .msp-layout-top,
+.live3dHost .msp-layout-bottom,
+.live3dHost .msp-layout-right,
+.live3dHost .msp-layout-region-left,
+.live3dHost .msp-layout-region-top,
+.live3dHost .msp-layout-region-bottom,
+.live3dHost .msp-layout-region-right,
+.live3dHost .msp-logo,
+.live3dHost .msp-viewport-top-left-controls,
+.live3dHost .msp-viewport-top-right-controls{display:none!important}
+.live3dHost .msp-plugin{position:absolute;inset:0}
+.live3dHost .msp-layout-standard{border:0!important;inset:0!important}
+.live3dHost .msp-layout-main{inset:0!important}
+.live3dStatus{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font:400 14px/1.45 var(--mono);color:var(--muted);background:rgba(246,246,242,.94);z-index:3;pointer-events:none}
+.live3dStatus[hidden]{display:none}
+.live3dTip{position:absolute;z-index:4;max-width:min(240px,82%);padding:5px 10px;border-radius:8px;background:rgba(19,46,45,.94);color:#fff;font:500 12px/1.3 var(--mono);pointer-events:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;box-shadow:0 4px 12px rgba(19,46,45,.22)}
+.live3dTip[hidden]{display:none}
+.live3dMeta{display:grid;gap:4px;padding:10px 14px;border-top:1px solid var(--line);background:#eef2ef;font:400 12px/1.45 var(--mono);color:var(--muted)}
+.live3dCaption{margin:0;color:var(--ink)}
+.live3dCredit{margin:0;color:var(--muted)}
+@media(max-width:700px){
+ .live3dViewport{aspect-ratio:4/3;min-height:300px}
+ .live3dBar{flex-wrap:nowrap;gap:6px;padding:6px 8px}
+ .live3dActions{flex-wrap:nowrap;gap:6px}
+ .live3dBar button{min-height:44px;padding:8px 10px;font-size:12px;white-space:nowrap}
+}
+@media(max-width:930px) and (min-height:560px){
+ .live3dPanel{max-width:calc(42svh * 1.6 + 2px);margin-inline:auto}
+}
